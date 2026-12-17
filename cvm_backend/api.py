@@ -2,7 +2,9 @@
 (attestation, key release) are made here, server-side."""
 from __future__ import annotations
 import base64
+from pathlib import Path
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from .assembler import MODULES, assemble, resolve, AssemblyError
 
@@ -29,3 +31,7 @@ def do_assemble(req: AssembleReq):
     except AssemblyError as e:
         raise HTTPException(422, f"REJECTED (fail-closed): {e}")
     return {"order": order, "bytes": len(blob), "zip_base64": base64.b64encode(blob).decode()}
+
+
+@app.get("/")
+def index(): return FileResponse(Path(__file__).parent / "web" / "index.html")

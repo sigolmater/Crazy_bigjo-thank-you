@@ -11,3 +11,7 @@
 
 MOD-01..10 numbering is an assumption (original manual not available).
 Run: `pip install fastapi httpx cryptography pytest && python3 -m pytest cvm_tests`
+
+## Browser test (web client mirroring the Android Module Builder)
+`pip install uvicorn` then `node cvm_tests/e2e_browser.js` → CONFIRMED: Chromium 412x800 loads 10 modules, selects MOD-07, assembles (order MOD-01 → MOD-07), and shows ERROR (no fake data) when `/modules` is blocked.
+This verifies the backend contract + UI flow. It does NOT verify the Kotlin/Compose APK (still DESIGNED).
