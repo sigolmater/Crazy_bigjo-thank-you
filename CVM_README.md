@@ -26,3 +26,8 @@ Run: `pip install fastapi httpx cryptography pytest && python3 -m pytest cvm_tes
 | SEC-02 real HSM/KMS, SEC-07 real CVM, vendor cert roots | BLOCKED | browser cannot substitute real hardware |
 
 Ledger is in-memory (restart loses it): production needs durable storage + signed tree heads.
+
+## Layered workspace (`layers/`, page `/layers`)
+Photoshop-style work separation. CONFIRMED (VIRTUAL): `python3 -m pytest layers_tests` (12) + 3 browser scenarios.
+Rules: write only to own layer; read only lower layers; evidence refs cap the grade (weakest link) while context refs do not; non-destructive revisions; hidden != deleted; lock; hash-chained history.
+Limits: state is in-memory (resets on restart); the seeded workspace is a recorded sample of this session's work, not live-linked to the repo.

@@ -89,6 +89,36 @@ print(merkle.verify_inclusion(j['leaf'].encode(),j['index'],j['size'],[bytes.fro
       await pg.waitForFunction(() => document.getElementById('status').textContent.startsWith('ERROR'));
       assert.equal(await pg.locator('input[type=checkbox]').count(), 0); await ctx.setOffline(false);
     });
+    await T('layers: panel + composite in one space; over-claim is capped (weakest link)', async () => {
+      await pg.goto(BASE + '/layers'); await pg.waitForSelector('.layer'); await pg.waitForSelector('.row');
+      assert.equal(await pg.locator('.layer').count(), 6);
+      const names = await pg.locator('.layer b').allInnerTexts(); assert.deepEqual(names, ['REPORT', 'ESTIMATE', 'VERIFY', 'BUILD', 'INTERPRET', 'SOURCE']);   // top layer first
+      const price = pg.locator('.row', { hasText: 'Developer License 가격은' });
+      assert.ok((await price.innerText()).includes('주장 VIRTUAL')); assert.ok((await price.locator('.badge.SIM').count()) === 1);
+      assert.ok((await pg.innerText('#meta')).includes('최약 등급: SIM'));
+      await pg.screenshot({ path: (process.env.SHOT || '/tmp/') + 'layers.png', fullPage: true });
+    });
+    await T('layers: a worker cannot write into another layer (409), own layer works', async () => {
+      await pg.selectOption('#actor', 'REPORT'); await pg.selectOption('#target', 'VERIFY'); await pg.fill('#txt', '가짜 검증 결과'); await pg.click('#write');
+      await pg.waitForFunction(() => document.getElementById('err').textContent.includes('REJECTED'));
+      assert.ok(!(await pg.innerText('#rows')).includes('가짜 검증 결과'));
+      await pg.selectOption('#actor', 'VERIFY'); await pg.fill('#txt', '브라우저 시험 기록'); await pg.selectOption('#ev', 'VIRTUAL'); await pg.click('#write');
+      await pg.waitForFunction(() => document.getElementById('err').textContent.startsWith('기록됨'));
+      assert.ok((await pg.innerText('#rows')).includes('브라우저 시험 기록'));
+    });
+    await T('layers: eye hides (not deletes) a layer; lock blocks writes; task view bundles', async () => {
+      await pg.click('.layer[data-layer=ESTIMATE] .eye');
+      await pg.waitForFunction(() => !document.getElementById('rows').textContent.includes('Developer License ₩690,000'));
+      assert.ok((await pg.innerText('#rows')).includes('Developer License 가격은'));   // report row still there, its evidence cap remains
+      await pg.click('.layer[data-layer=ESTIMATE] .eye'); await pg.waitForFunction(() => document.getElementById('rows').textContent.includes('Developer License ₩690,000'));
+      await pg.click('.layer[data-layer=BUILD] .lock'); await pg.waitForSelector('.layer[data-layer=BUILD] .lock.on');
+      await pg.selectOption('#actor', 'BUILD'); await pg.selectOption('#target', 'BUILD'); await pg.fill('#txt', '잠금 후 쓰기'); await pg.click('#write');
+      await pg.waitForFunction(() => document.getElementById('err').textContent.includes('locked'));
+      await pg.click('#byTask');
+      const grouped = () => { const t = [...document.querySelectorAll('.row small')].map(x => (x.textContent.match(/업무:(\w+)/) || [])[1]).filter(Boolean);
+        return t.length > 3 && t.every((v, i) => i === 0 || t[i - 1] <= v); };
+      await pg.waitForFunction(grouped);                                              // rows grouped (sorted) by task once reloaded
+    });
     await T('generate endpoint is fail-closed (BLOCKED, no provider)', async () => {
       assert.equal((await fetch(BASE + '/generate', { method: 'POST' })).status, 503);
     });

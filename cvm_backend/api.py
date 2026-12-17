@@ -10,6 +10,7 @@ import threading, json
 from .assembler import MODULES, assemble, resolve, AssemblyError
 from . import merkle
 from petmirror import PetMirror, Context
+from layers import seed_project_workspace, LayerViolation, LayerLocked
 
 app = FastAPI(title="SIGOL CVM Control")
 
@@ -144,3 +145,53 @@ def pm_feedback(f: PMFeedback):
 # ---- GPT generation: no provider wired -> fail closed ----------------------------
 @app.post("/generate")
 def generate(): raise HTTPException(503, "BLOCKED: no LLM provider configured (needs API key + approval)")
+
+
+# ---- layered workspace ("Photoshop for work") -----------------------------------
+WS = seed_project_workspace()
+
+
+class LWrite(BaseModel):
+    actor: str
+    layer: str
+    text: str
+    evidence: str = "UNKNOWN"
+    task: str = ""
+    refs: list[str] = []
+
+
+class LFlag(BaseModel):
+    layer: str
+    visible: bool | None = None
+    locked: bool | None = None
+
+
+@app.get("/layers")
+def page_layers(): return _f("layers.html")
+
+
+@app.get("/layers/state")
+def layers_state(by: str = "layer"):
+    with _LOCK:
+        return {"ws": WS.export(), "rows": WS.composite(by), "weakest": WS.weakest(), "history_ok": WS.verify_history(),
+                "layers": [{"name": n, "job": WS.layers[n].job, "ceiling": WS.layers[n].evidence_ceiling,
+                            "visible": WS.layers[n].visible, "locked": WS.layers[n].locked, "z": i} for i, n in enumerate(WS.order)]}
+
+
+@app.post("/layers/write")
+def layers_write(r: LWrite):
+    with _LOCK:
+        try:
+            it = WS.write(r.actor, r.layer, r.text, r.evidence, r.task, r.refs)
+        except (LayerViolation, LayerLocked) as e:
+            raise HTTPException(409, f"REJECTED: {e}")
+        except (KeyError, ValueError) as e:
+            raise HTTPException(422, f"REJECTED: {e!r}")
+        return {"id": it.id, "effective": it.effective, "capped": it.capped}
+
+
+@app.post("/layers/flag")
+def layers_flag(f: LFlag):
+    with _LOCK:
+        if f.layer not in WS.layers: raise HTTPException(404)
+        WS.set_flag(f.layer, visible=f.visible, locked=f.locked); return {"ok": True}
