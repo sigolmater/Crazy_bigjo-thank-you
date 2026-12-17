@@ -1,0 +1,251 @@
+{
+ "n_queries": 937,
+ "n_forms": 76,
+ "by_kind": {
+  "DEL": 152,
+  "INS": 152,
+  "KB": 152,
+  "MODE": 76,
+  "PH": 103,
+  "RSUB": 152,
+  "TRANS": 150
+ },
+ "residual_fraction": 12.2,
+ "m5_residual_fraction": 91.9,
+ "stage1_gate": {
+  "coverage_%": 87.8,
+  "precision_%": 100.0
+ },
+ "methods": {
+  "M0 ngram D=128": {
+   "acc": {
+    "KB": 64.5,
+    "MODELLED": 43.5,
+    "ALL": 48.7,
+    "PH": 43.7,
+    "MODE": 1.3,
+    "DEL": 50.7,
+    "HELD": 51.5,
+    "INS": 60.5,
+    "TRANS": 42.7,
+    "RSUB": 52.0
+   },
+   "ms_per_query": 0.014,
+   "dense_vector_ops_per_query": 9728
+  },
+  "M0 ngram D=256": {
+   "acc": {
+    "KB": 75.7,
+    "MODELLED": 53.5,
+    "ALL": 56.1,
+    "PH": 58.3,
+    "MODE": 2.6,
+    "DEL": 61.2,
+    "HELD": 57.6,
+    "INS": 64.5,
+    "TRANS": 48.0,
+    "RSUB": 56.6
+   },
+   "ms_per_query": 0.01,
+   "dense_vector_ops_per_query": 19456
+  },
+  "M0 ngram D=1024": {
+   "acc": {
+    "KB": 83.6,
+    "MODELLED": 61.6,
+    "ALL": 68.3,
+    "PH": 74.8,
+    "MODE": 0.0,
+    "DEL": 73.0,
+    "HELD": 71.9,
+    "INS": 78.9,
+    "TRANS": 65.3,
+    "RSUB": 70.4
+   },
+   "ms_per_query": 0.014,
+   "dense_vector_ops_per_query": 77824
+  },
+  "M0 ngram D=4096": {
+   "acc": {
+    "KB": 86.8,
+    "MODELLED": 66.5,
+    "ALL": 72.5,
+    "PH": 85.4,
+    "MODE": 0.0,
+    "DEL": 75.7,
+    "HELD": 75.7,
+    "INS": 84.2,
+    "TRANS": 66.7,
+    "RSUB": 76.3
+   },
+   "ms_per_query": 0.035,
+   "dense_vector_ops_per_query": 311296
+  },
+  "M0j jamo-ngram D=64": {
+   "acc": {
+    "KB": 84.2,
+    "MODELLED": 65.9,
+    "ALL": 82.1,
+    "PH": 86.4,
+    "MODE": 1.3,
+    "DEL": 92.8,
+    "HELD": 90.9,
+    "INS": 95.4,
+    "TRANS": 85.3,
+    "RSUB": 90.1
+   },
+   "ms_per_query": 0.021,
+   "dense_vector_ops_per_query": 4864
+  },
+  "M0j jamo-ngram D=128": {
+   "acc": {
+    "KB": 93.4,
+    "MODELLED": 72.5,
+    "ALL": 88.0,
+    "PH": 94.2,
+    "MODE": 1.3,
+    "DEL": 96.7,
+    "HELD": 96.5,
+    "INS": 98.7,
+    "TRANS": 95.3,
+    "RSUB": 95.4
+   },
+   "ms_per_query": 0.028,
+   "dense_vector_ops_per_query": 9728
+  },
+  "M0j jamo-ngram D=256": {
+   "acc": {
+    "KB": 96.1,
+    "MODELLED": 74.9,
+    "ALL": 90.3,
+    "PH": 98.1,
+    "MODE": 1.3,
+    "DEL": 96.7,
+    "HELD": 98.7,
+    "INS": 99.3,
+    "TRANS": 99.3,
+    "RSUB": 99.3
+   },
+   "ms_per_query": 0.016,
+   "dense_vector_ops_per_query": 19456
+  },
+  "M0j jamo-ngram D=512": {
+   "acc": {
+    "KB": 98.0,
+    "MODELLED": 75.5,
+    "ALL": 90.9,
+    "PH": 97.1,
+    "MODE": 1.3,
+    "DEL": 98.7,
+    "HELD": 99.3,
+    "INS": 100.0,
+    "TRANS": 99.3,
+    "RSUB": 99.3
+   },
+   "ms_per_query": 0.015,
+   "dense_vector_ops_per_query": 38912
+  },
+  "M0j control: ngram over JAMO D=1024": {
+   "acc": {
+    "KB": 98.0,
+    "MODELLED": 75.2,
+    "ALL": 90.8,
+    "PH": 97.1,
+    "MODE": 0.0,
+    "DEL": 98.7,
+    "HELD": 99.3,
+    "INS": 100.0,
+    "TRANS": 99.3,
+    "RSUB": 99.3
+   },
+   "ms_per_query": 0.018,
+   "dense_vector_ops_per_query": 77824
+  },
+  "M2 CAD-vector 25d": {
+   "acc": {
+    "KB": 98.7,
+    "MODELLED": 94.3,
+    "ALL": 61.2,
+    "PH": 83.5,
+    "MODE": 100.0,
+    "DEL": 15.8,
+    "HELD": 43.1,
+    "INS": 18.4,
+    "TRANS": 54.0,
+    "RSUB": 84.2
+   },
+   "ms_per_query": 0.016,
+   "dense_vector_ops_per_query": 1900
+  },
+  "M1 stage-1 units only": {
+   "acc": {
+    "KB": 99.3,
+    "MODELLED": 99.7,
+    "ALL": 99.3,
+    "PH": 100.0,
+    "MODE": 100.0,
+    "DEL": 98.0,
+    "HELD": 99.0,
+    "INS": 100.0,
+    "TRANS": 100.0,
+    "RSUB": 98.0
+   },
+   "ms_per_query": 5.356,
+   "dense_vector_ops_per_query": 0
+  },
+  "M3 units -> vector(residual)": {
+   "acc": {
+    "KB": 97.4,
+    "MODELLED": 98.2,
+    "ALL": 95.3,
+    "PH": 98.1,
+    "MODE": 100.0,
+    "DEL": 89.5,
+    "HELD": 93.7,
+    "INS": 94.1,
+    "TRANS": 100.0,
+    "RSUB": 91.4
+   },
+   "ms_per_query": 5.428,
+   "dense_vector_ops_per_query": 9468
+  },
+  "M5* cheap units -> JAMO vector (exploratory)": {
+   "acc": {
+    "KB": 98.0,
+    "MODELLED": 98.2,
+    "ALL": 98.9,
+    "PH": 97.1,
+    "MODE": 100.0,
+    "DEL": 98.7,
+    "HELD": 99.3,
+    "INS": 100.0,
+    "TRANS": 99.3,
+    "RSUB": 99.3
+   },
+   "ms_per_query": 0.031,
+   "dense_vector_ops_per_query": 71511
+  }
+ },
+ "vocab_dim": {
+  "unique_noisy_surfaces": 893,
+  "unique_canonical_ids": 64,
+  "lexicon_ids": 64
+ },
+ "sentence": {
+  "tokens_in": 2100,
+  "tokens_after_stage1": 600,
+  "reduction_%": 71.4,
+  "term_recovery_%": 96.5
+ },
+ "negation_kept": true,
+ "criteria": {
+  "1_held_not_worse": true,
+  "2_gain_or_ops": true,
+  "gain_pp": 27.0,
+  "vector_ops_reduction_%": 87.8,
+  "3_negation_kept": true,
+  "ADOPT": true,
+  "4_frozen_ok": true
+ },
+ "frozen_drift": []
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGOL CVM — Module Builder</title>
+<style>
+a{color:#93c5fd} body{font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:16px;background:#111;color:#eee}
+h1{font-size:20px} label{display:flex;gap:8px;padding:6px 0;align-items:center}
+button{padding:10px 16px;font-size:16px;border-radius:8px;border:0;background:#3b82f6;color:#fff}
+button:disabled{background:#444} #status{margin:8px 0;font-family:monospace}
+#status.bad{color:#f87171} #status.ok{color:#4ade80}
+</style></head><body>
+<link rel="manifest" href="/manifest.json"><nav><a href="/">Builder</a> · <a href="/ledger">Ledger</a> · <a href="/petmirror">PET-Mirror</a> · <a href="/layers">Layers</a></nav>
+<h1>SIGOL CVM — Module Builder</h1>
+<div id="status">IDLE</div>
+<div id="list"></div>
+<div id="order"></div>
+<button id="go" disabled>Assemble</button>
+<script>
+// Mirrors BuilderViewModel.kt: load -> toggle -> assemble; any error => REJECTED/ERROR (fail closed, no fake data)
+const st={selected:new Set()};
+const $=id=>document.getElementById(id);
+function setStatus(t,c){$('status').textContent=t;$('status').className=c||''}
+async function load(){
+  try{
+    const m=await (await fetch('/modules')).json();
+    $('list').innerHTML=Object.keys(m).sort().map(k=>`<label><input type=checkbox data-id="${k}"> ${k} <small>(${m[k].file})</small></label>`).join('');
+    document.querySelectorAll('input[type=checkbox]').forEach(cb=>cb.onchange=()=>{
+      cb.checked?st.selected.add(cb.dataset.id):st.selected.delete(cb.dataset.id);
+      $('go').disabled=st.selected.size===0});
+    setStatus('LOADED','ok');
+  }catch(e){setStatus('ERROR: '+e.message,'bad')}
+}
+$('go').onclick=async()=>{
+  const r=await fetch('/assemble',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({modules:[...st.selected]})});
+  const j=await r.json();
+  if(!r.ok){$('order').textContent='';return setStatus('REJECTED: '+j.detail,'bad')}
+  $('order').textContent='Order: '+j.order.join(' → ');
+  setStatus('ASSEMBLED '+j.bytes+'B','ok');
+};
+load();
+</script><script src="/nav.js"></script></body></html>
