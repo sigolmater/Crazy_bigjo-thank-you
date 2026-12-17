@@ -12,7 +12,8 @@ button{background:#3b82f6;color:#fff;width:auto} .ACT,.PASS_THROUGH{color:#4ade8
 <small>입력 (원문은 보존됩니다)</small><input id="txt" value="조선암 실행해">
 <button id="run">해석</button> <button id="mic">🎤 음성</button>
 <div class="r" id="dec"></div><div class="r" id="interp"></div><div class="r" id="raw"></div><div id="cands" class="r"></div>
-<div id="ask" class="r"></div><div id="fb" style="display:none"><button id="yes">맞음 (학습)</button> <button id="no">아님</button></div>
+<div class="r"><button id="aud">내 해석 기록 검증 (브라우저)</button> <span id="audres"></span></div><div id="ask" class="r"></div><div id="fb" style="display:none"><button id="yes">맞음 (학습)</button> <button id="no">아님</button></div>
+<script src="/verify.js"></script>
 <script>
 const $=id=>document.getElementById(id);let last=null;
 async function run(){
@@ -31,6 +32,12 @@ async function run(){
 $('run').onclick=run;
 $('yes').onclick=async()=>{const [h,m]=last.replaced[0];await fetch('/petmirror/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heard:h,meant:m,correct:true})});$('fb').style.display='none';$('raw').textContent='학습 저장: '+h+' → '+m};
 $('no').onclick=async()=>{const [h]=last.replaced[0];await fetch('/petmirror/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heard:h,meant:'',correct:false})});$('fb').style.display='none'};
+$('aud').onclick=async()=>{ // fetch the committed record + proof; verify with WebCrypto; server is not trusted
+  if(!last){return}
+  const j=await (await fetch('/ledger/inclusion/'+last.ledger_index)).json();
+  const rec=JSON.parse(j.leaf);const same=rec.raw===last.raw&&rec.decision===last.decision&&rec.interpretation===last.interpretation;
+  const ok=same&&await verifyInclusion(enc.encode(j.leaf),j.index,j.size,j.proof.map(unhex),unhex(j.root));
+  $('audres').textContent=ok?`기록 검증 OK (ledger #${j.index})`:'기록 검증 실패';$('audres').className=ok?'ACT':'ASK'};
 // Real STT (Web Speech API). Feature-detected; recognition itself needs a mic + browser speech service.
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){$('mic').disabled=true;$('mic').title='이 브라우저는 음성 인식을 지원하지 않음'}

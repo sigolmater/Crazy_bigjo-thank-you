@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
-import threading
+import threading, json
 from .assembler import MODULES, assemble, resolve, AssemblyError
 from . import merkle
 from petmirror import PetMirror, Context
@@ -53,6 +53,8 @@ def page_ledger(): return _f("ledger.html")
 def page_pm(): return _f("petmirror.html")
 @app.get("/manifest.json")
 def manifest(): return _f("manifest.json", "application/manifest+json")
+@app.get("/verify.js")
+def verifyjs(): return _f("verify.js", "application/javascript")
 @app.get("/nav.js")
 def navjs(): return _f("nav.js", "application/javascript")
 @app.get("/sw.js")
@@ -123,7 +125,11 @@ class PMFeedback(BaseModel):
 def pm_run(r: PMReq):
     out = PM.run(r.text, Context(r.user_terms, r.recent_text, r.task_goal))
     it = out["interpretation"]
-    return {"raw": out["input"].raw, "decision": out["decision"].value, "reason": out["trace"].reason,
+    with _LOCK:   # recombination: every decision is committed to the transparency ledger
+        li = LEDGER.append(json.dumps({"raw": out["input"].raw, "decision": out["decision"].value,
+                                      "interpretation": it.text if it else None}, ensure_ascii=False,
+                                     sort_keys=True).encode())
+    return {"ledger_index": li,"raw": out["input"].raw, "decision": out["decision"].value, "reason": out["trace"].reason,
             "interpretation": it.text if it else None, "score": round(it.score, 3) if it else None,
             "kind": it.kind if it else None,
             "replaced": it.replaced if it else [],

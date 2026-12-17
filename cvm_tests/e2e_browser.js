@@ -48,6 +48,13 @@ print(merkle.verify_inclusion(j['leaf'].encode(),j['index'],j['size'],[bytes.fro
       await pg.goto(BASE + '/petmirror'); await pg.click('#run'); await pg.waitForFunction(() => document.getElementById('dec').textContent === 'ACT');
       assert.ok((await pg.innerText('#interp')).includes('조선함 실행해')); assert.ok((await pg.innerText('#raw')).includes('조선암 실행해'));
     });
+    await T('recombination: PET-Mirror decision is committed to ledger and verified by the browser; tampering detected', async () => {
+      await pg.goto(BASE + '/petmirror'); await pg.click('#run'); await pg.waitForFunction(() => document.getElementById('dec').textContent === 'ACT');
+      await pg.click('#aud'); await pg.waitForFunction(() => document.getElementById('audres').textContent.includes('OK'));
+      // a server that rewrote history would fail: tamper the displayed decision client-side and re-verify
+      await pg.evaluate(() => { last.decision = 'PASS_THROUGH'; });
+      await pg.click('#aud'); await pg.waitForFunction(() => document.getElementById('audres').textContent.includes('실패'));
+    });
     await T('pet-mirror: no context -> VERIFY, user confirms, next time learned', async () => {
       await pg.fill('#terms', '시골길'); await pg.fill('#recent', ''); await pg.fill('#txt', '씨고리 열어');
       await pg.click('#run'); await pg.waitForFunction(() => !['', '…'].includes(document.getElementById('dec').textContent));
