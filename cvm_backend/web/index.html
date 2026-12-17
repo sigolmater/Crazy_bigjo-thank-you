@@ -2,12 +2,13 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>SIGOL CVM — Module Builder</title>
 <style>
-body{font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:16px;background:#111;color:#eee}
+a{color:#93c5fd} body{font-family:system-ui,sans-serif;max-width:420px;margin:0 auto;padding:16px;background:#111;color:#eee}
 h1{font-size:20px} label{display:flex;gap:8px;padding:6px 0;align-items:center}
 button{padding:10px 16px;font-size:16px;border-radius:8px;border:0;background:#3b82f6;color:#fff}
 button:disabled{background:#444} #status{margin:8px 0;font-family:monospace}
 #status.bad{color:#f87171} #status.ok{color:#4ade80}
 </style></head><body>
+<link rel="manifest" href="/manifest.json"><nav><a href="/">Builder</a> · <a href="/ledger">Ledger</a> · <a href="/petmirror">PET-Mirror</a></nav>
 <h1>SIGOL CVM — Module Builder</h1>
 <div id="status">IDLE</div>
 <div id="list"></div>
@@ -36,4 +37,4 @@ $('go').onclick=async()=>{
   setStatus('ASSEMBLED '+j.bytes+'B','ok');
 };
 load();
-</script></body></html>
+</script><script src="/nav.js"></script></body></html>

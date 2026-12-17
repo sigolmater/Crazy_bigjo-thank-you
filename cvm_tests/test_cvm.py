@@ -168,3 +168,25 @@ class TestApi(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestGenerator(unittest.TestCase):
+    class Fake:
+        def __init__(self, outs): self.outs, self.seen = outs, []
+        def generate(self, spec, feedback):
+            self.seen.append(list(feedback)); return self.outs[min(len(self.seen) - 1, len(self.outs) - 1)]
+
+    def test_repairs_after_feedback(self):
+        from cvm_backend.generator import generate_with_repair
+        g = self.Fake([{"a.py": "signature_verified = True"}, {"a.py": "x = 1"}])
+        files, rounds, hist = generate_with_repair(g, "spec")
+        self.assertEqual(rounds, 2); self.assertTrue(g.seen[1])      # issues were fed back
+        self.assertEqual(files["a.py"], "x = 1")
+    def test_gives_up_fail_closed(self):
+        from cvm_backend.generator import generate_with_repair
+        with self.assertRaises(AssemblyError):
+            generate_with_repair(self.Fake([{"a.py": "eval('1')"}]), "spec", 2)
+    def test_generate_endpoint_blocked(self):
+        from fastapi.testclient import TestClient
+        from cvm_backend.api import app
+        self.assertEqual(TestClient(app).post("/generate").status_code, 503)

@@ -12,6 +12,17 @@
 MOD-01..10 numbering is an assumption (original manual not available).
 Run: `pip install fastapi httpx cryptography pytest && python3 -m pytest cvm_tests`
 
-## Browser test (web client mirroring the Android Module Builder)
-`pip install uvicorn` then `node cvm_tests/e2e_browser.js` → CONFIRMED: Chromium 412x800 loads 10 modules, selects MOD-07, assembles (order MOD-01 → MOD-07), and shows ERROR (no fake data) when `/modules` is blocked.
-This verifies the backend contract + UI flow. It does NOT verify the Kotlin/Compose APK (still DESIGNED).
+## Browser-verifiable items (Chromium E2E: `pip install uvicorn; node cvm_tests/e2e_browser.js`)
+| Item | Status | Evidence |
+|---|---|---|
+| Module Builder flow (load/select/assemble/fail-closed) | CONFIRMED | E2E |
+| SEC-06 ledger verified **in the browser** (WebCrypto SHA-256, RFC 9162 inclusion + consistency, forged root rejected, agrees with Python verifier) | CONFIRMED | E2E, 7 entries, all indices |
+| PET-Mirror UI: ACT / VERIFY / ASK, original preserved, user-confirmed learning, no forced guess | CONFIRMED | E2E |
+| PWA: manifest, icons, service worker, offline shell, API never cached (offline => ERROR) | CONFIRMED (installability criteria met; actual "Add to Home screen" UI not exercised) | E2E |
+| Generation repair loop (generate -> static check -> feedback -> repair / reject) | CONFIRMED with fake provider | pytest |
+| Real STT recognition (Web Speech API) | UNVERIFIED | API present in Chromium, button wired; needs mic + speech service |
+| Real LLM provider (OpenAI) | BLOCKED | `/generate` returns 503; needs key + approval |
+| Kotlin/Compose APK | DESIGNED | needs Android SDK; PWA is the browser-verified substitute |
+| SEC-02 real HSM/KMS, SEC-07 real CVM, vendor cert roots | BLOCKED | browser cannot substitute real hardware |
+
+Ledger is in-memory (restart loses it): production needs durable storage + signed tree heads.
