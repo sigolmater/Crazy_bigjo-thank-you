@@ -31,3 +31,8 @@ Ledger is in-memory (restart loses it): production needs durable storage + signe
 Photoshop-style work separation. CONFIRMED (VIRTUAL): `python3 -m pytest layers_tests` (12) + 3 browser scenarios.
 Rules: write only to own layer; read only lower layers; evidence refs cap the grade (weakest link) while context refs do not; non-destructive revisions; hidden != deleted; lock; hash-chained history.
 Limits: state is in-memory (resets on restart); the seeded workspace is a recorded sample of this session's work, not live-linked to the repo.
+
+## Units (stage-1 symbolic separation → stage-2 vectors) — `units/`
+Numbered frozen routine units U-001..U-013 (LEGO-style, type-checked assembly, hash-frozen), jamo/keyboard/layout/phonetic/filler/nuance units, benchmark vs vector baselines with a control group and pre-registered criteria.
+Verdicts and limits: see `units/TECH.md` (generated from `units/bench_results.json`). `python3 -m units.bench` reproduces (~25 s); `python3 -m pytest units_tests`.
+Synthetic error data only; real STT/keyboard logs UNVERIFIED.

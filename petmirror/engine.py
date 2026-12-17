@@ -6,6 +6,8 @@ from typing import Optional
 from .models import (Input, Context, Interpretation, Trace, Action, Result, Decision)
 from .jamo import similarity
 from .trace import TraceLog, LearningStore
+from units.core import u013 as _layout_flip_exact, has_hangul
+from units.hangul import qwerty_to_hangul, hangul_to_qwerty
 
 ACT_T, VERIFY_T, MARGIN = 0.85, 0.60, 0.10   # CONFIDENCE GATE thresholds
 MIN_SIM = 0.70                               # below this a token is not a repair candidate
@@ -39,6 +41,10 @@ class PetMirror:
             L = self.learning.get(tok)
             if L:
                 opts.append((i, L.meant, L.meant, 1.0, "learned"))
+            alt = qwerty_to_hangul(tok) if tok.isascii() and tok.isalpha() else hangul_to_qwerty(tok) if has_hangul(tok) else ""
+            for term in rc["terms"]:                      # unit U-009/U-013: wrong keyboard layout (한영 전환 누락)
+                if alt and alt != tok and alt.casefold() == term.casefold():
+                    opts.append((i, term, term, 1.0, "repair"))
             for term in rc["terms"]:
                 n = len(term)
                 head, tail = tok[:n], tok[n:]
