@@ -30,7 +30,7 @@
     "TRANS": 42.7,
     "RSUB": 52.0
    },
-   "ms_per_query": 0.014,
+   "ms_per_query": 0.009,
    "dense_vector_ops_per_query": 9728
   },
   "M0 ngram D=256": {
@@ -62,7 +62,7 @@
     "TRANS": 65.3,
     "RSUB": 70.4
    },
-   "ms_per_query": 0.014,
+   "ms_per_query": 0.015,
    "dense_vector_ops_per_query": 77824
   },
   "M0 ngram D=4096": {
@@ -78,7 +78,7 @@
     "TRANS": 66.7,
     "RSUB": 76.3
    },
-   "ms_per_query": 0.035,
+   "ms_per_query": 0.037,
    "dense_vector_ops_per_query": 311296
   },
   "M0j jamo-ngram D=64": {
@@ -94,7 +94,7 @@
     "TRANS": 85.3,
     "RSUB": 90.1
    },
-   "ms_per_query": 0.021,
+   "ms_per_query": 0.012,
    "dense_vector_ops_per_query": 4864
   },
   "M0j jamo-ngram D=128": {
@@ -110,7 +110,7 @@
     "TRANS": 95.3,
     "RSUB": 95.4
    },
-   "ms_per_query": 0.028,
+   "ms_per_query": 0.013,
    "dense_vector_ops_per_query": 9728
   },
   "M0j jamo-ngram D=256": {
@@ -126,7 +126,7 @@
     "TRANS": 99.3,
     "RSUB": 99.3
    },
-   "ms_per_query": 0.016,
+   "ms_per_query": 0.013,
    "dense_vector_ops_per_query": 19456
   },
   "M0j jamo-ngram D=512": {
@@ -158,7 +158,7 @@
     "TRANS": 99.3,
     "RSUB": 99.3
    },
-   "ms_per_query": 0.018,
+   "ms_per_query": 0.017,
    "dense_vector_ops_per_query": 77824
   },
   "M2 CAD-vector 25d": {
@@ -174,7 +174,7 @@
     "TRANS": 54.0,
     "RSUB": 84.2
    },
-   "ms_per_query": 0.016,
+   "ms_per_query": 0.011,
    "dense_vector_ops_per_query": 1900
   },
   "M1 stage-1 units only": {
@@ -190,7 +190,7 @@
     "TRANS": 100.0,
     "RSUB": 98.0
    },
-   "ms_per_query": 5.356,
+   "ms_per_query": 4.983,
    "dense_vector_ops_per_query": 0
   },
   "M3 units -> vector(residual)": {
@@ -206,7 +206,7 @@
     "TRANS": 100.0,
     "RSUB": 91.4
    },
-   "ms_per_query": 5.428,
+   "ms_per_query": 5.052,
    "dense_vector_ops_per_query": 9468
   },
   "M5* cheap units -> JAMO vector (exploratory)": {
@@ -222,7 +222,7 @@
     "TRANS": 99.3,
     "RSUB": 99.3
    },
-   "ms_per_query": 0.031,
+   "ms_per_query": 0.021,
    "dense_vector_ops_per_query": 71511
   }
  },
