@@ -34,4 +34,13 @@ class B(unittest.TestCase):
         for hidden in ("hex_not_b64", "no_hidden_global_state", "unknown_state_fail_closed"): self.assertNotIn(hidden, txt)
         for k, v in T.P6_CLAIMS.items(): self.assertNotIn(f"{k}\": \"{v}", txt)
         for k, v in T.P5_ACTIONS.items(): self.assertNotIn(f"{k}\": \"{v}", txt)
+    def test_v11_p3_spec_in_prompt_and_example_matches_reference(self):
+        txt = open(os.path.join(ROOT, "sigol_bench", "PROMPT.md"), encoding="utf-8").read()
+        for needle in ("amount 합계", "건수 아님", "처리 순서", "BENCHMARK v1.1"): self.assertIn(needle, txt)
+        ns = {}; exec(L("reference")["P3"], ns)
+        got = ns["process"]([{"delivery_id": "x1", "event_id": "a", "amount": 3}, {"delivery_id": "x2", "event_id": "b", "amount": 4}])
+        self.assertEqual(got, {"total": 7, "applied": ["a", "b"], "duplicates": 0, "conflicts": 0, "rejected": 0})
+    def test_v11_count_as_total_misreading_scores_low_on_p3(self):
+        s = L("reference"); s["P3"] = s["P3"].replace("total += a", "total += 1"); r = S.score(s)["parts"]["P3"]["score"]
+        self.assertLessEqual(r, 0.25)
 if __name__ == "__main__": unittest.main()
