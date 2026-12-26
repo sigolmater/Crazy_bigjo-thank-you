@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PET-Mirror</title><link rel="manifest" href="/manifest.json">
+<style>body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px;background:#111;color:#eee}
+a{color:#93c5fd} input,button,textarea{padding:8px;font-size:15px;border-radius:6px;border:0;margin:2px 0;width:100%;box-sizing:border-box}
+button{background:#3b82f6;color:#fff;width:auto} .ACT,.PASS_THROUGH{color:#4ade80}.VERIFY{color:#fbbf24}.ASK{color:#f87171}
+.r{font-family:monospace;margin:6px 0} small{color:#9ca3af}</style></head><body>
+<nav><a href="/">Builder</a> · <a href="/ledger">Ledger</a> · <a href="/petmirror">PET-Mirror</a> · <a href="/layers">Layers</a></nav>
+<h1 style="font-size:20px">PET-Mirror</h1>
+<small>사용자 용어 (쉼표 구분)</small><input id="terms" value="조선함,시골길,TRACE">
+<small>최근 문맥</small><input id="recent" value="조선함 6전 점검">
+<small>입력 (원문은 보존됩니다)</small><input id="txt" value="조선암 실행해">
+<button id="run">해석</button> <button id="mic">🎤 음성</button>
+<div class="r" id="dec"></div><div class="r" id="interp"></div><div class="r" id="raw"></div><div id="cands" class="r"></div>
+<div class="r"><button id="aud">내 해석 기록 검증 (브라우저)</button> <span id="audres"></span></div><div id="ask" class="r"></div><div id="fb" style="display:none"><button id="yes">맞음 (학습)</button> <button id="no">아님</button></div>
+<script src="/verify.js"></script>
+<script>
+const $=id=>document.getElementById(id);let last=null;
+async function run(){
+  $('dec').textContent='…';$('dec').className='r';$('interp').textContent='';$('raw').textContent='';$('cands').textContent='';$('fb').style.display='none';$('ask').innerHTML='';
+  const body={text:$('txt').value,user_terms:$('terms').value.split(',').map(s=>s.trim()).filter(Boolean),recent_text:[$('recent').value]};
+  last=await (await fetch('/petmirror/run',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})).json();
+  $('dec').textContent=last.decision;$('dec').className='r '+last.decision;
+  $('interp').textContent=last.interpretation===null?'(해석 보류 — 임의 해석 금지, 질문 필요)':'해석: '+last.interpretation+` [${last.kind} ${last.score}]`;
+  $('raw').textContent='원문: '+last.raw+' · '+last.reason;
+  $('cands').innerHTML=last.candidates.map(c=>`${c.score.toFixed(2)} ${c.kind}: ${c.text}`).join('<br>');
+  $('fb').style.display=(last.decision==='VERIFY'&&last.replaced.length)?'block':'none';
+  // ASK = the system asks the user: offer each repair candidate as a choice (never auto-picked)
+  $('ask').innerHTML=last.decision==='ASK'?'<small>어느 쪽입니까?</small><br>'+last.candidates.filter(c=>c.replaced.length).map((c,i)=>`<button class="pick" data-i="${i}">${c.text}</button>`).join(' '):'';
+  document.querySelectorAll('.pick').forEach(b=>b.onclick=async()=>{const c=last.candidates.filter(c=>c.replaced.length)[+b.dataset.i];const [h,m]=c.replaced[0];
+    await fetch('/petmirror/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heard:h,meant:m,correct:true})});$('ask').innerHTML='';$('raw').textContent='학습 저장: '+h+' → '+m})}
+$('run').onclick=run;
+$('yes').onclick=async()=>{const [h,m]=last.replaced[0];await fetch('/petmirror/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heard:h,meant:m,correct:true})});$('fb').style.display='none';$('raw').textContent='학습 저장: '+h+' → '+m};
+$('no').onclick=async()=>{const [h]=last.replaced[0];await fetch('/petmirror/feedback',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({heard:h,meant:'',correct:false})});$('fb').style.display='none'};
+$('aud').onclick=async()=>{ // fetch the committed record + proof; verify with WebCrypto; server is not trusted
+  if(!last){return}
+  const j=await (await fetch('/ledger/inclusion/'+last.ledger_index)).json();
+  const rec=JSON.parse(j.leaf);const same=rec.raw===last.raw&&rec.decision===last.decision&&rec.interpretation===last.interpretation;
+  const ok=same&&await verifyInclusion(enc.encode(j.leaf),j.index,j.size,j.proof.map(unhex),unhex(j.root));
+  $('audres').textContent=ok?`기록 검증 OK (ledger #${j.index})`:'기록 검증 실패';$('audres').className=ok?'ACT':'ASK'};
+// Real STT (Web Speech API). Feature-detected; recognition itself needs a mic + browser speech service.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$('mic').disabled=true;$('mic').title='이 브라우저는 음성 인식을 지원하지 않음'}
+else $('mic').onclick=()=>{const r=new SR();r.lang='ko-KR';r.onresult=e=>{$('txt').value=e.results[0][0].transcript;run()};r.onerror=e=>{$('raw').textContent='STT 오류: '+e.error};r.start()};
+</script><script src="/nav.js"></script></body></html>

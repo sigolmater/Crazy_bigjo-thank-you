@@ -1,0 +1,277 @@
+{
+ "version": "1.0.0",
+ "suite_rc": 0,
+ "tests": {
+  "T-ATOM-01": "PASS",
+  "T-ATOM-02": "PASS",
+  "T-BAK-01": "PASS",
+  "T-BAK-02": "PASS",
+  "T-BIZ-01": "PASS",
+  "T-BIZ-02": "PASS",
+  "T-BIZ-03": "PASS",
+  "T-BIZ-04": "PASS",
+  "T-BIZ-05": "PASS",
+  "T-BIZ-06": "PASS",
+  "T-HTTP-01": "PASS",
+  "T-HTTP-02": "PASS",
+  "T-HTTP-03": "PASS",
+  "T-IDEM-01": "PASS",
+  "T-IDEM-02": "PASS",
+  "T-IDEM-03": "PASS",
+  "T-KILL-01": "PASS",
+  "T-LOCK-01": "PASS",
+  "T-DLQ-01": "PASS",
+  "T-ORD-01": "PASS",
+  "T-OUTBOX-01": "PASS",
+  "T-RETRY-01": "PASS",
+  "T-PAY-01": "PASS",
+  "T-PAY-02": "PASS",
+  "T-PAY-03": "PASS",
+  "T-PAY-04": "PASS",
+  "T-PERM-01": "PASS",
+  "T-PERM-02": "PASS",
+  "T-SIG-01": "PASS",
+  "T-SIG-02": "PASS",
+  "T-SIG-03": "PASS",
+  "T-SIG-04": "PASS",
+  "T-SYN-01": "PASS",
+  "T-SYN-02": "PASS"
+ },
+ "traceability": [
+  {
+   "req": "REQ-01",
+   "category": "SECURITY",
+   "text": "Verify signature over the RAW body with each provider's own scheme",
+   "source": "SRC-SHOPIFY,SRC-GITHUB,SRC-STRIPE",
+   "tests": {
+    "T-SIG-01": "PASS",
+    "T-SIG-02": "PASS",
+    "T-HTTP-01": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-02",
+   "category": "SECURITY",
+   "text": "Constant-time comparison; malformed/missing signature fails closed",
+   "source": "SRC-OWASP",
+   "tests": {
+    "T-SIG-03": "PASS",
+    "T-HTTP-02": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-03",
+   "category": "SECURITY",
+   "text": "Replay outside tolerance window is rejected (timestamped scheme)",
+   "source": "SRC-STRIPE",
+   "tests": {
+    "T-SIG-04": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-04",
+   "category": "DATA_INTEGRITY",
+   "text": "Same delivery re-sent -> exactly one effect",
+   "source": "SRC-SHOPIFY",
+   "tests": {
+    "T-IDEM-01": "PASS",
+    "T-HTTP-03": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-05",
+   "category": "DATA_INTEGRITY",
+   "text": "Same source event via different delivery id -> exactly one effect",
+   "source": "SRC-SHOPIFY",
+   "tests": {
+    "T-IDEM-02": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-06",
+   "category": "DATA_INTEGRITY",
+   "text": "Same delivery id with different payload -> conflict, no effect",
+   "source": "SRC-UNKNOWN",
+   "tests": {
+    "T-IDEM-03": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-07",
+   "category": "RELIABILITY",
+   "text": "Crash mid-transaction leaves no partial state; retry applies exactly once",
+   "source": "SRC-SQLITE",
+   "tests": {
+    "T-ATOM-01": "PASS",
+    "T-ATOM-02": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-08",
+   "category": "RECOVERY",
+   "text": "Hard process kill before commit loses nothing committed and creates no duplicate",
+   "source": "SRC-SQLITE",
+   "tests": {
+    "T-KILL-01": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-09",
+   "category": "RELIABILITY",
+   "text": "DB lock -> retryable 503, later succeeds, no duplicate",
+   "source": "SRC-SQLITE",
+   "tests": {
+    "T-LOCK-01": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-10",
+   "category": "RELIABILITY",
+   "text": "Out-of-order event deferred then dead-lettered after bounded attempts",
+   "source": "SRC-AWS-BUILDERS",
+   "tests": {
+    "T-ORD-01": "PASS",
+    "T-DLQ-01": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-11",
+   "category": "RELIABILITY",
+   "text": "Retry schedule capped and bounded (no retry storm)",
+   "source": "SRC-AWS-BUILDERS",
+   "tests": {
+    "T-RETRY-01": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-12",
+   "category": "DATA_INTEGRITY",
+   "text": "Transactional outbox: outbox row exists iff effect committed",
+   "source": "SRC-OUTBOX-PATTERN",
+   "tests": {
+    "T-OUTBOX-01": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-13",
+   "category": "BUSINESS",
+   "text": "Business-flow guards (stale quote, no approval, over-contract, unqualified, illegal jump)",
+   "source": "SRC-INTERNAL",
+   "tests": {
+    "T-BIZ-01": "PASS",
+    "T-BIZ-02": "PASS",
+    "T-BIZ-03": "PASS",
+    "T-BIZ-04": "PASS",
+    "T-BIZ-05": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-14",
+   "category": "BUSINESS",
+   "text": "Partial / over payment, refund limit, cost overrun, cancel rules",
+   "source": "SRC-INTERNAL",
+   "tests": {
+    "T-PAY-01": "PASS",
+    "T-PAY-02": "PASS",
+    "T-PAY-03": "PASS",
+    "T-PAY-04": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-15",
+   "category": "COMPLIANCE",
+   "text": "Synthetic data carries environment/synthetic/scenario; synthetic revenue never reported as real",
+   "source": "SRC-INTERNAL",
+   "tests": {
+    "T-SYN-01": "PASS",
+    "T-SYN-02": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-16",
+   "category": "SECURITY",
+   "text": "Actions SEND/PAYMENT/CONTRACT/DEPLOY/DELETE need explicit approval; fail closed",
+   "source": "SRC-INTERNAL",
+   "tests": {
+    "T-PERM-01": "PASS",
+    "T-PERM-02": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-17",
+   "category": "RECOVERY",
+   "text": "Backup restores to an identical state; corrupted copy is detected",
+   "source": "SRC-SQLITE",
+   "tests": {
+    "T-BAK-01": "PASS",
+    "T-BAK-02": "PASS"
+   },
+   "status": "PASS"
+  },
+  {
+   "req": "REQ-18",
+   "category": "DATA_INTEGRITY",
+   "text": "Duplicate customer/inquiry maps to one record",
+   "source": "SRC-INTERNAL",
+   "tests": {
+    "T-BIZ-06": "PASS"
+   },
+   "status": "PASS"
+  }
+ ],
+ "mutation": [
+  {
+   "mutant": "skip shopify/github signature check",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "drop replay window",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "drop delivery dedupe",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "drop source-event dedupe",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "no transaction",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "accept stale approval",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "no refund limit",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "accept payment before invoice",
+   "result": "KILLED"
+  },
+  {
+   "mutant": "approval bypass",
+   "result": "KILLED"
+  }
+ ],
+ "evidence_level_cap": "E1 (self tests; vendor docs NOT fetched; no independent validator)"
+}

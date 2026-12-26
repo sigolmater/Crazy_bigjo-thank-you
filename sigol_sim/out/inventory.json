@@ -1,0 +1,85 @@
+[
+ {
+  "ASSET_ID": "A-01",
+  "NAME": "PET-Mirror engine",
+  "LOCATION": "petmirror",
+  "LOC": 389,
+  "EXISTING_TESTS": 13,
+  "CURRENT_STATUS": "CONFIRMED",
+  "KNOWN_DEFECTS": "synthetic lexicon only; real STT untested",
+  "REVALIDATION_REQUIRED": "real STT samples",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-02",
+  "NAME": "CVM backend + web",
+  "LOCATION": "cvm_backend",
+  "LOC": 843,
+  "EXISTING_TESTS": 33,
+  "CURRENT_STATUS": "PARTIAL",
+  "KNOWN_DEFECTS": "KMS dev-only; ledger in memory; /generate 503",
+  "REVALIDATION_REQUIRED": "real HSM/KMS, persistence",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-03",
+  "NAME": "Universal Kernel (patched)",
+  "LOCATION": "kernel",
+  "LOC": 190,
+  "EXISTING_TESTS": 14,
+  "CURRENT_STATUS": "PARTIAL",
+  "KNOWN_DEFECTS": "upload ZIP rights/licence unconfirmed; truncation needs ledger anchor",
+  "REVALIDATION_REQUIRED": "licence check",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-04",
+  "NAME": "Layered workspace",
+  "LOCATION": "layers",
+  "LOC": 171,
+  "EXISTING_TESTS": 12,
+  "CURRENT_STATUS": "PARTIAL",
+  "KNOWN_DEFECTS": "in-memory state",
+  "REVALIDATION_REQUIRED": "persistence",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-05",
+  "NAME": "Numbered units",
+  "LOCATION": "units",
+  "LOC": 581,
+  "EXISTING_TESTS": 18,
+  "CURRENT_STATUS": "PARTIAL",
+  "KNOWN_DEFECTS": "synthetic benchmark; units not faster than vector",
+  "REVALIDATION_REQUIRED": "real data",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-06",
+  "NAME": "Android app (design)",
+  "LOCATION": "android-app",
+  "LOC": 97,
+  "EXISTING_TESTS": 0,
+  "CURRENT_STATUS": "PLANNED",
+  "KNOWN_DEFECTS": "no SDK; never built",
+  "REVALIDATION_REQUIRED": "build + device test",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-07",
+  "NAME": "Business/webhook simulator",
+  "LOCATION": "sigol_sim",
+  "LOC": 376,
+  "EXISTING_TESTS": 35,
+  "CURRENT_STATUS": "PARTIAL",
+  "KNOWN_DEFECTS": "vendor docs not fetched (proxy); E1 only",
+  "REVALIDATION_REQUIRED": "fetch official docs; independent review",
+  "EXTERNAL_EVIDENCE": "none (E1 at best)"
+ },
+ {
+  "ASSET_ID": "A-99",
+  "NAME": "Notion docs, MCP servers, other plugins, past logs",
+  "CURRENT_STATUS": "UNKNOWN",
+  "KNOWN_DEFECTS": "not enumerated in this run; MCP servers listed as failed to connect: asana, atlassian, intercom, slack, hubspot, superme, zindex"
+ }
+]

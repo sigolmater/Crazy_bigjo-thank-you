@@ -1,0 +1,85 @@
+{
+ "U-001": {
+  "gives": "text",
+  "name": "normalize",
+  "sha256": "793a95151085821fe380ec48d4693be3a8d546b7f740da4f68fb51fc0057dda7",
+  "takes": "text"
+ },
+ "U-002": {
+  "gives": "tokens",
+  "name": "filler-drop",
+  "sha256": "c6828bdf410450a478e59deda77febe388dcffb1ba58d9557137901c849adb26",
+  "takes": "text"
+ },
+ "U-003": {
+  "gives": "tokens",
+  "name": "stutter-collapse",
+  "sha256": "4ba79ab92b13291ad386b4ae0b86af0a35f42d4057a13d68c33896aa438eeda5",
+  "takes": "tokens"
+ },
+ "U-004": {
+  "gives": "stems",
+  "name": "particle-split",
+  "sha256": "3d0a8bf8cb8d290f909fb4d2e4635b2e54237211e2a1424a59a3da6fc30e1994",
+  "takes": "tokens"
+ },
+ "U-005": {
+  "gives": "cands",
+  "name": "lexicon-exact",
+  "sha256": "1f1441f835e423ee4414063717f46c793d87f441c53103bd52d0389a89942a2d",
+  "takes": "word"
+ },
+ "U-006": {
+  "gives": "cands",
+  "name": "phonetic",
+  "sha256": "34263403f9e144e850783499cfd6b7e1645a054195b771d1cd88ce3daa620581",
+  "takes": "word"
+ },
+ "U-007": {
+  "gives": "cands",
+  "name": "keyboard-adjacent",
+  "sha256": "d473732891e302522609bdc717946c457af516ff6210e58d0617dfe8cdfb4ec0",
+  "takes": "word"
+ },
+ "U-008": {
+  "gives": "cands",
+  "name": "edit-generic",
+  "sha256": "1ceb07c2c9ff68eb4896e67505097b9f87102495838c96787a6c9fe0371d86b7",
+  "takes": "word"
+ },
+ "U-009": {
+  "gives": "cands",
+  "name": "layout-mismatch",
+  "sha256": "ec63063ab615d7e2c65dfbf329e749eb683e5d34b6bb15654479718b5b3b1491",
+  "takes": "word"
+ },
+ "U-010": {
+  "gives": "tags",
+  "name": "nuance-tags",
+  "sha256": "b92d789fe087c93822d5739740bc53016574d76301dbad3c4210124248e263cd",
+  "takes": "tokens"
+ },
+ "U-011": {
+  "gives": "resolved",
+  "name": "fusion",
+  "sha256": "93f0381cfa7cb912a6236c88a8496af248c72719b16387486dce2bb1514421f4",
+  "takes": "cands_list"
+ },
+ "U-012": {
+  "gives": "stage1",
+  "name": "stage1-sentence",
+  "sha256": "28e8a2f9dde701c79e5b2df60325e1221bdf9d34a8f9b0260d67d5cb00767442",
+  "takes": "text"
+ },
+ "U-013": {
+  "gives": "cands",
+  "name": "layout-exact",
+  "sha256": "8f67586d2513f7ba97fc6d37f7af454d2d0c358333abaf810c3706d48367abf2",
+  "takes": "word"
+ },
+ "_modules": {
+  "core.py": "5c06890f2aed5463b5c5469d4e8b1446aa2b19ef7afcb760552bea880f64d902",
+  "hangul.py": "58fc354360448f370f957c5a97fd19aa016ae7c4379e9f6d9f09827f4162a62d",
+  "lexicon.py": "cb4f5c54cec5d7dea2c1061ddfaabe234a6aef29cc648107e8409396a525fc2a"
+ }
+}

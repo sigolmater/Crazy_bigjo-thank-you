@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGOL CVM — Ledger</title><link rel="manifest" href="/manifest.json">
+<style>body{font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:16px;background:#111;color:#eee}
+a{color:#93c5fd} input,button{padding:8px;font-size:15px;border-radius:6px;border:0;margin:2px 0}
+button{background:#3b82f6;color:#fff} .ok{color:#4ade80} .bad{color:#f87171} code{font-size:11px;word-break:break-all}
+div.r{margin:6px 0;font-family:monospace}</style></head><body>
+<nav><a href="/">Builder</a> · <a href="/ledger">Ledger</a> · <a href="/petmirror">PET-Mirror</a> · <a href="/layers">Layers</a></nav>
+<h1 style="font-size:20px">Transparency Ledger (verified in your browser)</h1>
+<p style="font-size:13px">The server only supplies data + proofs. SHA-256 verification (RFC 9162) runs here via WebCrypto; the server is not trusted.</p>
+<input id="txt" placeholder="entry text"> <button id="add">Append</button>
+<div class="r">Trusted head: <span id="head">none</span></div>
+<div class="r" id="cons"></div>
+<input id="idx" type="number" value="0" style="width:70px"> <button id="vi">Verify inclusion</button>
+<button id="vf">Verify vs forged root</button>
+<div class="r" id="inc"></div>
+<script src="/verify.js"></script>
+<script>
+const $=id=>document.getElementById(id);let trusted=null;  // {size, root(Uint8Array)} held by the client
+function show(id,t,ok){$(id).textContent=t;$(id).className='r '+(ok?'ok':'bad')}
+$('add').onclick=async()=>{
+  const r=await (await fetch('/ledger/append',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:$('txt').value})})).json();
+  if(trusted){const c=await (await fetch('/ledger/consistency?first='+trusted.size)).json();
+    const ok=await verifyConsistency(c.first,c.second,trusted.root,unhex(c.second_root),c.proof.map(unhex));
+    show('cons',ok?`append-only OK ${c.first}→${c.second}`:'CONSISTENCY FAILED — log rewritten?',ok);
+    if(!ok)return}
+  trusted={size:r.size,root:unhex(r.root)};$('head').textContent=`size=${r.size} root=${r.root.slice(0,16)}…`};
+async function inc(forge){
+  const i=+$('idx').value;const r=await fetch('/ledger/inclusion/'+i);
+  if(!r.ok)return show('inc','no such entry',false);const j=await r.json();
+  let root=unhex(j.root);if(forge){root=root.slice();root[0]^=1}
+  const ok=await verifyInclusion(enc.encode(j.leaf),j.index,j.size,j.proof.map(unhex),root);
+  show('inc',ok?`inclusion VERIFIED #${i}`:`inclusion REJECTED #${i}`,ok)}
+$('vi').onclick=()=>inc(false);$('vf').onclick=()=>inc(true);
+</script><script src="/nav.js"></script></body></html>

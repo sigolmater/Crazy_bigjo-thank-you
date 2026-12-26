@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGOL Layers</title><link rel="manifest" href="/manifest.json">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#111;color:#eee}
+a{color:#93c5fd} nav{padding:8px 12px;background:#1a1a1a} h1{font-size:18px;margin:10px 12px}
+#app{display:grid;grid-template-columns:300px 1fr;gap:12px;padding:0 12px 12px}
+@media(max-width:760px){#app{grid-template-columns:1fr}}
+.panel{background:#1b1b1b;border-radius:8px;padding:8px} .layer{display:flex;gap:6px;align-items:center;padding:6px;border-left:6px solid;margin:4px 0;background:#242424;border-radius:4px}
+.layer.off{opacity:.4} .layer b{font-size:13px} .layer small{display:block;color:#9ca3af;font-size:11px}
+button{border:0;border-radius:4px;background:#333;color:#eee;padding:3px 7px;cursor:pointer} button.on{background:#3b82f6}
+.badge{font-size:11px;padding:1px 6px;border-radius:10px;background:#333} .REAL{background:#166534}.VIRTUAL{background:#1e40af}.SIM{background:#92400e}.UNKNOWN{background:#555}
+.row{display:flex;gap:8px;align-items:flex-start;border-left:6px solid;padding:6px 8px;margin:4px 0;background:#242424;border-radius:4px;font-size:13px}
+.cap{color:#fbbf24;font-size:11px} .tabs button{margin-right:4px} .err{color:#f87171;font-size:13px;min-height:18px} .ok{color:#4ade80}
+select,input{background:#222;color:#eee;border:1px solid #444;border-radius:4px;padding:5px;margin:2px 0}
+</style></head><body>
+<nav><a href="/">Builder</a> · <a href="/ledger">Ledger</a> · <a href="/petmirror">PET-Mirror</a> · <a href="/layers">Layers</a></nav>
+<h1>레이어 업무 공간 — 층은 섞지 않고, 한 공간에서 합성</h1>
+<div id="app">
+ <div class="panel"><b style="font-size:13px">층 패널 (위 = 상위층)</b><div id="layers"></div>
+  <hr style="border-color:#333"><b style="font-size:13px">층에 쓰기</b><br>
+  <small>작업자(actor)는 자기 층에만 쓸 수 있습니다</small><br>
+  actor <select id="actor"></select> → 대상 <select id="target"></select><br>
+  <input id="txt" placeholder="내용" style="width:95%"><br>
+  주장 등급 <select id="ev"><option>UNKNOWN</option><option>SIM</option><option>VIRTUAL</option><option>REAL</option></select>
+  근거 id <input id="refs" placeholder="VER-5, …" style="width:90px"> <button id="write">쓰기</button>
+  <div class="err" id="err"></div></div>
+ <div class="panel"><div class="tabs"><button id="byLayer" class="on">층별 합성</button><button id="byTask">업무 묶음</button>
+  <span id="meta" style="font-size:12px;color:#9ca3af"></span></div><div id="rows"></div></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);let by='layer';
+const COL=['#64748b','#a78bfa','#38bdf8','#34d399','#fbbf24','#f472b6'];
+async function post(u,b){return fetch(u,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(b)})}
+async function load(){
+  const s=await (await fetch('/layers/state?by='+by)).json();
+  const top=[...s.layers].reverse();
+  $('layers').innerHTML=top.map(L=>`<div class="layer ${L.visible?'':'off'}" data-layer="${L.name}" style="border-color:${COL[L.z%6]}">
+    <button class="eye ${L.visible?'on':''}" data-n="${L.name}" title="보이기">${L.visible?'👁':'—'}</button>
+    <button class="lock ${L.locked?'on':''}" data-n="${L.name}" title="잠금">${L.locked?'🔒':'🔓'}</button>
+    <div style="flex:1"><b>${L.name}</b> <span class="badge ${L.ceiling}">상한 ${L.ceiling}</span><small>${L.job}</small></div></div>`).join('');
+  const opts=s.layers.map(L=>`<option>${L.name}</option>`).join('');const pa=$('actor').value,pt=$('target').value;$('actor').innerHTML=opts;$('target').innerHTML=opts;if(pa)$('actor').value=pa;if(pt)$('target').value=pt;   // keep the user's selection across redraws
+  $('rows').innerHTML=s.rows.map(r=>`<div class="row" data-layer="${r.layer}" style="border-color:${COL[r.z%6]}">
+    <span class="badge">${r.layer}</span><div style="flex:1">${r.text}<br><small style="color:#9ca3af">${r.id}${r.task?' · 업무:'+r.task:''}${r.refs.length?' · 근거:'+r.refs.join(','):''}</small></div>
+    <div><span class="badge ${r.effective}">${r.effective}</span>${r.capped?`<div class="cap">↓ 주장 ${r.claimed}</div>`:''}</div></div>`).join('');
+  $('meta').textContent=` 합성 최약 등급: ${s.weakest} · 이력 무결성: ${s.history_ok?'OK':'FAIL'}`;
+  document.querySelectorAll('.eye').forEach(b=>b.onclick=async()=>{const L=s.layers.find(x=>x.name===b.dataset.n);await post('/layers/flag',{layer:L.name,visible:!L.visible});load()});
+  document.querySelectorAll('.lock').forEach(b=>b.onclick=async()=>{const L=s.layers.find(x=>x.name===b.dataset.n);await post('/layers/flag',{layer:L.name,locked:!L.locked});load()});
+}
+$('write').onclick=async()=>{
+  const r=await post('/layers/write',{actor:$('actor').value,layer:$('target').value,text:$('txt').value,evidence:$('ev').value,refs:$('refs').value.split(',').map(x=>x.trim()).filter(Boolean)});
+  const j=await r.json();$('err').className='err'+(r.ok?' ok':'');$('err').textContent=r.ok?`기록됨 ${j.id} (유효 등급 ${j.effective}${j.capped?', 주장 하향':''})`:j.detail;load()};
+$('byLayer').onclick=()=>{by='layer';$('byLayer').className='on';$('byTask').className='';load()};
+$('byTask').onclick=()=>{by='task';$('byTask').className='on';$('byLayer').className='';load()};
+load();
+</script><script src="/nav.js"></script></body></html>
